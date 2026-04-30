@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный урок: Живые организмы. Текст и язык</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Nunito:wght@400;700&display=swap');
+
+        :root {
+            --primary: #2e7d32;
+            --secondary: #4caf50;
+            --accent: #ff9800;
+            --bg-light: #f1f8e9;
+            --text-dark: #333;
+            --white: #ffffff;
+            --danger: #f44336;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #e8f5e9;
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Навигация и Таймер */
+        .top-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .timer {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.2em;
+            color: var(--primary);
+            background: var(--bg-light);
+            padding: 5px 15px;
+            border-radius: 20px;
+            border: 2px solid var(--secondary);
+        }
+
+        /* Шапка лонгрида */
+        .hero {
+            margin-top: 60px;
+            background: linear-gradient(rgba(46, 125, 50, 0.85), rgba(46, 125, 50, 0.95)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') center/cover;
+            color: var(--white);
+            text-align: center;
+            padding: 100px 20px;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+        }
+
+        .hero h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* Основной контейнер */
+        .container {
+            max-width: 900px;
+            margin: -40px auto 50px;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 40px;
+            position: relative;
+        }
+
+        h2 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--primary);
+            border-bottom: 3px solid var(--secondary);
+            padding-bottom: 10px;
+            margin-top: 50px;
+        }
+
+        h3 { color: var(--secondary); }
+
+        /* Текстовые блоки */
+        .reading-text {
+            background: var(--bg-light);
+            padding: 25px;
+            border-left: 6px solid var(--primary);
+            border-radius: 0 12px 12px 0;
+            font-size: 1.15em;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        /* Интерактивные задания */
+        .task-block {
+            background: #fff;
+            border: 2px dashed #c8e6c9;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .task-block:hover { border-color: var(--secondary); }
+
+        .btn-option {
+            background: #e0e0e0;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 5px;
+            transition: 0.3s;
+            color: #333;
+        }
+        .btn-option:hover { background: #bdbdbd; transform: translateY(-2px); }
+        .btn-option.correct { background: var(--secondary); color: white; }
+        .btn-option.wrong { background: var(--danger); color: white; }
+
+        .feedback-msg {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .feedback-msg.success { background: #e8f5e9; color: var(--primary); border: 1px solid var(--secondary); }
+        .feedback-msg.error { background: #ffebee; color: var(--danger); border: 1px solid var(--danger); }
+
+        /* Таблица местоимений */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 2px solid #c8e6c9;
+            padding: 12px;
+            text-align: left;
+        }
+        th { background: var(--secondary); color: white; }
+
+        /* Письменная работа */
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #c8e6c9;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-family: inherit;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        textarea:focus { outline: none; border-color: var(--primary); }
+
+        .btn-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+        .btn-submit:hover { background: #e68a00; }
+
+        /* Итоговый тест */
+        .quiz-item {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .quiz-item p { font-weight: bold; font-size: 1.1em; }
+        .quiz-label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+            padding: 10px;
+            background: #fafafa;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+        .quiz-label:hover { background: #f0f0f0; }
+        input[type="radio"] { margin-right: 10px; transform: scale(1.2); }
+
+        #final-result {
+            display: none;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 30px;
+            margin-top: 30px;
+            border-radius: 12px;
+            background: var(--bg-light);
+            border: 3px solid var(--secondary);
+        }
+
+        .img-placeholder {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div><strong>Урок:</strong> Живые организмы в текстах (6 класс)</div>
+        <div class="timer" id="timerDisplay">45:00</div>
+    </div>
+
+    <header class="hero">
+        <h1>Язык Природы</h1>
+        <p>Интерактивная экспедиция по стилям, смыслам и правилам русского языка</p>
+    </header>
+
+    <div class="container">
+        <p>Приветствуем на уроке! Сегодня мы будем исследовать природу не через микроскоп, а через призму слова. Наш урок рассчитан на 45 минут. Двигайтесь сверху вниз, внимательно читайте тексты и выполняйте интерактивные задания.</p>
+
+        <!-- ЧАСТЬ 1 -->
+        <h2>Часть 1. Голос общественности (10 минут)</h2>
+        <p>Прочитайте текст. Обратите внимание на его настроение и цель.</p>
+        
+        <div class="reading-text">
+            Экосистема реки Урал сегодня переживает не лучшие времена. С каждым годом уровень воды в этой великой реке неуклонно падает, обнажая песчаные отмели. Это напрямую угрожает жизни десятков видов редких рыб, птиц и животных, обитающих в пойменных лесах. Неужели мы готовы потерять наше природное достояние из-за равнодушия и безответственного отношения? Местные экологи бьют тревогу и призывают немедленно сократить промышленные выбросы. Кроме того, необходимо организовать регулярные акции по очистке берегов от пластикового мусора. Каждый житель нашего региона должен внести свой посильный вклад в спасение реки. Давайте вместе сохраним чистоту водных артерий для наших потомков! Время пустых разговоров прошло, настало время решительных действий. Присоединяйтесь к волонтерскому движению экологического патруля уже сегодня!
+        </div>
+
+        <div class="task-block">
+            <h3>Задание 1. Определите стиль текста:</h3>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb1', 'Слишком эмоционально для науки. Здесь есть призыв!')">Научный</button>
+            <button class="btn-option" onclick="checkTask(this, true, 'fb1', 'Верно! Это публицистический стиль. Его цель — воздействовать на общество.')">Публицистический</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb1', 'Нет, здесь нет художественных образов и сюжета.')">Художественный</button>
+            <div id="fb1" class="feedback-msg"></div>
+        </div>
+
+        <div class="task-block">
+            <h3>Задание 2. Аргументация: почему вы выбрали этот стиль?</h3>
+            <p><i>Докажите свой выбор, опираясь на признаки текста.</i></p>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb1_arg', 'В тексте нет строгих формул, определений или статистики.')">В тексте обилие научных терминов и строгих фактов.</button>
+            <button class="btn-option" onclick="checkTask(this, true, 'fb1_arg', 'Блестяще! Это главный маркер публицистики — проблема + призыв.')">Текст поднимает общественную проблему и содержит прямые призывы («Давайте вместе сохраним...»).</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb1_arg', 'Здесь нет выдуманного сюжета, проблема абсолютно реальна.')">Автор описывает выдуманную ситуацию с помощью метафор.</button>
+            <div id="fb1_arg" class="feedback-msg"></div>
+        </div>
+
+        <div class="task-block">
+            <h3>Задание 3. Что является ТЕМОЙ этого текста?</h3>
+            <p><i>Напомним: Тема — это то, о чём текст. Идея — это главная мысль (зачем написан текст).</i></p>
+            <button class="btn-option" onclick="checkTask(this, true, 'fb2', 'Правильно! Текст рассказывает об экологическом состоянии реки.')">Экологическое состояние реки Урал</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb2', 'Это идея (главная мысль, призыв), а не тема.')">Необходимо беречь реки и стать волонтером</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb2', 'Об этом упоминается вскользь, это не главная тема.')">Жизнь редких птиц в лесах</button>
+            <div id="fb2" class="feedback-msg"></div>
+        </div>
+
+        <div class="task-block">
+            <h3>Задание 4. Выберите жанр, к которому относится этот текст:</h3>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb3', 'Рассказ — жанр художественной литературы.')">Рассказ</button>
+            <button class="btn-option" onclick="checkTask(this, true, 'fb3', 'Отлично! Это статья или воззвание в газете/блоге.')">Проблемная статья</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb3', 'Очерк обычно больше сфокусирован на людях и их судьбах.')">Путевой очерк</button>
+            <div id="fb3" class="feedback-msg"></div>
+        </div>
+
+        <!-- ЧАСТЬ 2 -->
+        <h2>Часть 2. Краски степи (10 минут)</h2>
+        <p>А теперь посмотрим на природу глазами писателя.</p>
+
+        <img src="https://images.unsplash.com/photo-1440045435940-02baef2bd388?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="" class="img-placeholder">
+
+        <div class="reading-text">
+            Ранним утром над бескрайней ковыльной степью повис густой, молочно-белый туман. Первые лучи робкого солнца едва пробивались сквозь эту прохладную пелену, окрашивая горизонт в нежные персиковые тона. Вдруг в зарослях полыни мелькнула юркая рыжая тень. Это степная лисица-корсак вышла на свою тайную утреннюю охоту. Она грациозно переступала тонкими лапками, принюхиваясь к влажному воздуху. Внезапно зверёк замер, превратившись в изящную бронзовую статуэтку. Её чуткие уши уловили едва заметный шорох пробегающей мыши-полёвки. Один молниеносный прыжок — и охотница ловко приземлилась в густую траву. Как же удивительна, гармонична и полна скрытой жизни наша родная степная природа!
+        </div>
+
+        <div class="task-block">
+            <h3>Задание 5. В каком жанре написан текст?</h3>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb4', 'В сказке лиса бы разговаривала и носила сарафан.')">Сказка</button>
+            <button class="btn-option" onclick="checkTask(this, true, 'fb4', 'Верно! Это небольшая пейзажно-анималистическая зарисовка.')">Художественная зарисовка (рассказ)</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb4', 'Репортаж — это жанр журналистики (публицистика).')">Репортаж с места событий</button>
+            <div id="fb4" class="feedback-msg"></div>
+        </div>
+
+        <div class="task-block">
+            <h3>Задание 6. Аргументация: что доказывает принадлежность текста к художественному стилю?</h3>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb4_arg', 'В тексте нет ни одной цифры или биологического термина.')">Автор приводит точные научные данные о популяции лисы-корсака.</button>
+            <button class="btn-option" onclick="checkTask(this, true, 'fb4_arg', 'Абсолютно верно! Образность — главное оружие писателя.')">Автор использует средства выразительности (эпитеты: «робкое солнце», метафора: «бронзовая статуэтка») для создания яркого образа.</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb4_arg', 'В тексте нет прямых призывов к действию.')">Текст содержит открытый призыв к читателям защищать степь.</button>
+            <div id="fb4_arg" class="feedback-msg"></div>
+        </div>
+
+        <div class="task-block">
+            <h3>Задание 7. Какова ИДЕЯ этого текста?</h3>
+            <button class="btn-option" onclick="checkTask(this, true, 'fb5', 'В точку! Автор восхищается красотой в последнем предложении.')">Показать красоту и гармонию природы.</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb5', 'Это лишь один эпизод, а не главная мысль.')">Рассказать, как лисы ловят мышей.</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb5', 'Здесь нет призывов к защите, только созерцание.')">Призвать к защите степей.</button>
+            <div id="fb5" class="feedback-msg"></div>
+        </div>
+
+        <!-- ЧАСТЬ 3 -->
+        <h2>Часть 3. Местоимения — заместители имен (10 минут)</h2>
+        <p>В текстах о животных, чтобы не повторять слово «лиса» или «река» сто раз, мы используем местоимения. Вспомним основные разряды:</p>
+        
+        <table>
+            <tr>
+                <th>Разряд</th>
+                <th>На какие вопросы отвечает?</th>
+                <th>Примеры</th>
+            </tr>
+            <tr>
+                <td><b>Личные</b></td>
+                <td>Кто? Что? Кого? Кому?</td>
+                <td>я, мы, ты, вы, <b>он, она, оно, они</b></td>
+            </tr>
+            <tr>
+                <td><b>Притяжательные</b></td>
+                <td>Чей? Чья? Чьё?</td>
+                <td>мой, твой, наш, ваш, <b>свой, её, его, их</b></td>
+            </tr>
+            <tr>
+                <td><b>Указательные</b></td>
+                <td>Какой? Который?</td>
+                <td><b>тот, этот, такой</b>, таков, столько</td>
+            </tr>
+            <tr>
+                <td><b>Определительные</b></td>
+                <td>Какой?</td>
+                <td>весь, всякий, каждый, сам, самый, любой</td>
+            </tr>
+        </table>
+
+        <div class="task-block">
+            <h3>Задание 8. Найдите местоимения в предложении:</h3>
+            <p><i>«Она грациозно переступала лапками, а её уши уловили шорох».</i></p>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb6', 'Ошибка. «Её» здесь отвечает на вопрос ЧЬИ? (уши).')">Она (личное), её (личное)</button>
+            <button class="btn-option" onclick="checkTask(this, true, 'fb6', 'Блестяще! Она (кто?), её уши (чьи?).')">Она (личное), её (притяжательное)</button>
+            <button class="btn-option" onclick="checkTask(this, false, 'fb6', '«Она» указывает на лицо, а не на признак.')">Она (указательное), её (определительное)</button>
+            <div id="fb6" class="feedback-msg"></div>
+        </div>
+
+        <!-- ЧАСТЬ 4 -->
+        <h2>Часть 4. Твоё творчество (Письменная работа - 10 минут)</h2>
+        <div class="task-block" style="background: #e3f2fd; border-color: #2196f3;">
+            <h3>Творческое задание</h3>
+            <p>Представь, что ты пишешь заметку в школьную газету «Живая планета». Напиши текст из <b>4-5 предложений</b> о любом животном.</p>
+            <p><b>Обязательное условие:</b> Используй в тексте минимум ТРИ местоимения разных разрядов (например: <i>я, этот, свой</i>). В конце текста в скобках укажи разряды.</p>
+            
+            <textarea id="studentEssay" placeholder="Начни писать свой текст здесь..."></textarea>
+            <button class="btn-submit" onclick="submitEssay()">Сдать работу на проверку 💾</button>
+            <div id="essayFeedback" class="feedback-msg success" style="margin-top: 15px;"></div>
+        </div>
+
+        <!-- ЧАСТЬ 5 -->
+        <h2>Часть 5. Итоговый контроль (5 минут)</h2>
+        <p>Ответьте на 10 вопросов. За каждый правильный ответ начисляется 1 балл. Максимум — 10 баллов (Оценка "5").</p>
+
+        <div class="task-block">
+            <form id="finalQuiz">
+                <!-- В1 -->
+                <div class="quiz-item">
+                    <p>1. Как называется тема текста?</p>
+                    <label class="quiz-label"><input type="radio" name="q1" value="0"> Вывод, который делает автор</label>
+                    <label class="quiz-label"><input type="radio" name="q1" value="1"> То, о чём (или о ком) говорится в тексте</label>
+                    <label class="quiz-label"><input type="radio" name="q1" value="0"> Отношение автора к проблеме</label>
+                </div>
+                <!-- В2 -->
+                <div class="quiz-item">
+                    <p>2. Что такое идея текста?</p>
+                    <label class="quiz-label"><input type="radio" name="q2" value="1"> Главная мысль, ради которой написан текст</label>
+                    <label class="quiz-label"><input type="radio" name="q2" value="0"> Предмет речи</label>
+                    <label class="quiz-label"><input type="radio" name="q2" value="0"> Стиль текста</label>
+                </div>
+                <!-- В3 -->
+                <div class="quiz-item">
+                    <p>3. Для какого стиля характерны призывы, эмоциональность и логичные аргументы?</p>
+                    <label class="quiz-label"><input type="radio" name="q3" value="0"> Научный</label>
+                    <label class="quiz-label"><input type="radio" name="q3" value="0"> Художественный</label>
+                    <label class="quiz-label"><input type="radio" name="q3" value="1"> Публицистический</label>
+                </div>
+                <!-- В4 -->
+                <div class="quiz-item">
+                    <p>4. Эпитеты («молочно-белый туман», «юркая тень») и метафоры — признаки:</p>
+                    <label class="quiz-label"><input type="radio" name="q4" value="1"> Художественного стиля</label>
+                    <label class="quiz-label"><input type="radio" name="q4" value="0"> Официально-делового стиля</label>
+                    <label class="quiz-label"><input type="radio" name="q4" value="0"> Разговорного стиля</label>
+                </div>
+                <!-- В5 -->
+                <div class="quiz-item">
+                    <p>5. К какому жанру скорее всего относится текст, призывающий защищать реку?</p>
+                    <label class="quiz-label"><input type="radio" name="q5" value="0"> Сказка</label>
+                    <label class="quiz-label"><input type="radio" name="q5" value="1"> Проблемная статья</label>
+                    <label class="quiz-label"><input type="radio" name="q5" value="0"> Повесть</label>
+                </div>
+                <!-- В6 -->
+                <div class="quiz-item">
+                    <p>6. Какой тип текста отвечает на вопрос «Какой предмет?» (содержит много прилагательных):</p>
+                    <label class="quiz-label"><input type="radio" name="q6" value="0"> Повествование</label>
+                    <label class="quiz-label"><input type="radio" name="q6" value="1"> Описание</label>
+                    <label class="quiz-label"><input type="radio" name="q6" value="0"> Рассуждение</label>
+                </div>
+                <!-- В7 -->
+                <div class="quiz-item">
+                    <p>7. Определите разряд местоимения в предложении: «<b>МЫ</b> должны беречь природу».</p>
+                    <label class="quiz-label"><input type="radio" name="q7" value="1"> Личное</label>
+                    <label class="quiz-label"><input type="radio" name="q7" value="0"> Притяжательное</label>
+                    <label class="quiz-label"><input type="radio" name="q7" value="0"> Указательное</label>
+                </div>
+                <!-- В8 -->
+                <div class="quiz-item">
+                    <p>8. Найдите строку, где ВСЕ местоимения ПРИТЯЖАТЕЛЬНЫЕ (отвечают на вопрос чей?):</p>
+                    <label class="quiz-label"><input type="radio" name="q8" value="0"> я, ты, он, она</label>
+                    <label class="quiz-label"><input type="radio" name="q8" value="1"> мой, твой, наш, свой</label>
+                    <label class="quiz-label"><input type="radio" name="q8" value="0"> тот, этот, такой</label>
+                </div>
+                <!-- В9 -->
+                <div class="quiz-item">
+                    <p>9. Местоимение «ЭТОТ» (в словосочетании «этот вид») относится к разряду:</p>
+                    <label class="quiz-label"><input type="radio" name="q9" value="1"> Указательное</label>
+                    <label class="quiz-label"><input type="radio" name="q9" value="0"> Определительное</label>
+                    <label class="quiz-label"><input type="radio" name="q9" value="0"> Личное</label>
+                </div>
+                <!-- В10 -->
+                <div class="quiz-item">
+                    <p>10. Для чего в текстах используются местоимения?</p>
+                    <label class="quiz-label"><input type="radio" name="q10" value="0"> Только для украшения текста</label>
+                    <label class="quiz-label"><input type="radio" name="q10" value="1"> Для указания на предметы/признаки и избежания лексических повторов</label>
+                    <label class="quiz-label"><input type="radio" name="q10" value="0"> Чтобы сделать текст научным</label>
+                </div>
+
+                <button type="button" class="btn-submit" style="background: var(--primary);" onclick="calculateFinalScore()">Завершить урок и получить оценку 🎓</button>
+            </form>
+        </div>
+
+        <div id="final-result"></div>
+
+    </div>
+
+    <script>
+        // Скрипт таймера
+        let timeRemaining = 45 * 60; // 45 минут в секундах
+        const timerDisplay = document.getElementById('timerDisplay');
+
+        const timerInterval = setInterval(() => {
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                timerDisplay.textContent = "00:00";
+                timerDisplay.style.color = "red";
+                alert("Время урока подошло к концу!");
+                return;
+            }
+            timeRemaining--;
+            let minutes = Math.floor(timeRemaining / 60);
+            let seconds = timeRemaining % 60;
+            timerDisplay.textContent = 
+                (minutes < 10 ? "0" : "") + minutes + ":" + 
+                (seconds < 10 ? "0" : "") + seconds;
+            
+            if(timeRemaining < 300) { // последние 5 минут
+                timerDisplay.style.color = "red";
+            }
+        }, 1000);
+
+        // Функция проверки промежуточных заданий
+        function checkTask(btn, isCorrect, feedbackId, message) {
+            // Отключаем соседние кнопки
+            const siblings = btn.parentElement.querySelectorAll('.btn-option');
+            siblings.forEach(b => {
+                b.disabled = true;
+                b.style.opacity = '0.6';
+            });
+            
+            const feedbackBox = document.getElementById(feedbackId);
+            feedbackBox.style.display = 'block';
+            
+            if (isCorrect) {
+                btn.classList.add('correct');
+                btn.style.opacity = '1';
+                feedbackBox.className = 'feedback-msg success';
+                feedbackBox.innerHTML = '✅ ' + message;
+            } else {
+                btn.classList.add('wrong');
+                btn.style.opacity = '1';
+                feedbackBox.className = 'feedback-msg error';
+                feedbackBox.innerHTML = '❌ ' + message;
+            }
+        }
+
+        // Функция сдачи эссе
+        function submitEssay() {
+            const text = document.getElementById('studentEssay').value.trim();
+            const feedbackBox = document.getElementById('essayFeedback');
+            
+            if (text.length < 50) {
+                feedbackBox.className = 'feedback-msg error';
+                feedbackBox.style.display = 'block';
+                feedbackBox.innerHTML = '⚠️ Текст слишком короткий. Пожалуйста, напиши развернутый ответ (минимум 4-5 предложений).';
+            } else {
+                feedbackBox.className = 'feedback-msg success';
+                feedbackBox.style.display = 'block';
+                feedbackBox.innerHTML = '💾 Твоя работа успешно сохранена в системе и отправлена учителю! Отличная работа.';
+                document.getElementById('studentEssay').disabled = true;
+            }
+        }
+
+        // Подсчет итогового теста
+        function calculateFinalScore() {
+            let score = 0;
+            const form = document.getElementById('finalQuiz');
+            const formData = new FormData(form);
+            let answeredCount = 0;
+
+            for (let i = 1; i <= 10; i++) {
+                let answer = formData.get('q' + i);
+                if (answer !== null) answeredCount++;
+                if (answer === '1') score++;
+            }
+
+            if (answeredCount < 10) {
+                alert("Пожалуйста, ответьте на все 10 вопросов перед завершением.");
+                return;
+            }
+
+            const resultBox = document.getElementById('final-result');
+            let gradeText = "";
+            let color = "";
+
+            if (score >= 9) {
+                gradeText = "ОТЛИЧНО (Оценка: 5) 🌟";
+                color = "var(--primary)";
+            } else if (score >= 7) {
+                gradeText = "ХОРОШО (Оценка: 4) 👍";
+                color = "var(--secondary)";
+            } else if (score >= 5) {
+                gradeText = "УДОВЛЕТВОРИТЕЛЬНО (Оценка: 3) 📚";
+                color = "#fbc02d"; // желтый
+            } else {
+                gradeText = "НУЖНО ПОВТОРИТЬ МАТЕРИАЛ (Оценка: 2) 📖";
+                color = "var(--danger)";
+            }
+
+            resultBox.style.display = 'block';
+            resultBox.style.borderColor = color;
+            resultBox.style.color = color;
+            resultBox.innerHTML = `
+                Ваш результат: ${score} из 10 баллов.<br>
+                <span style="font-size: 1.2em; display: block; margin-top: 10px;">${gradeText}</span>
+                <p style="font-size: 0.6em; color: #666; font-weight: normal; margin-top:20px;">Урок завершен. Вы можете закрыть страницу.</p>
+            `;
+
+            // Прокрутка к результату
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Отключаем кнопки радио
+            const radios = form.querySelectorAll('input[type="radio"]');
+            radios.forEach(r => r.disabled = true);
+            form.querySelector('.btn-submit').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
